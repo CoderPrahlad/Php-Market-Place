@@ -166,7 +166,7 @@ $sc2 = [
 .ds-label{font-size:11px;color:#64748b;font-weight:500;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .ds-val{font-size:20px;font-weight:800;line-height:1.1;margin-bottom:4px;white-space:nowrap;text-align:center}
 .ds-val.sm{font-size:16px}
-.badge{display:inline-flex;align-items:center;justify-content:center;gap:px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.badge.up{color:#10b981}
+.badge{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.badge.up{color:#10b981}
 .badge.down{color:#ef4444}
 .badge.info{color:#10b981}
 .ds-link{font-size:11px;font-weight:700;cursor:pointer;text-decoration:none}
@@ -228,10 +228,10 @@ $sc2 = [
 <div class="ds-top">
   <div>
     <h1>Dashboard</h1>
-    <p>Welcome back, Admin! Here's what's happening with your store today.</p>
+    <p>Sales, orders and customer activity</p>
   </div>
   <div class="ds-filter">
-    <span style="font-size:15px">📅</span>
+    <svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-date"/></svg>
     <select id="filterMode" onchange="applyFilter()">
         <option value="month"   <?=$fMode==='month'  ?'selected':''?>>This Month</option>
         <option value="year"    <?=$fMode==='year'   ?'selected':''?>>This Year</option>
@@ -255,7 +255,7 @@ $sc2 = [
 <div class="ds-grid5">
   <!-- Total Users -->
   <div class="ds-card ac-v">
-    <div class="ds-icon" style="background:rgba(139,92,246,.15)">👥</div>
+    <div class="ds-icon" style="background:rgba(139,92,246,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-users"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Total Users</div>
       <div class="ds-val"><?=number_format($totalUsers)?></div>
@@ -264,7 +264,7 @@ $sc2 = [
   </div>
   <!-- Total Vendors -->
   <div class="ds-card ac-g">
-    <div class="ds-icon" style="background:rgba(16,185,129,.15)">🏪</div>
+    <div class="ds-icon" style="background:rgba(16,185,129,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-shop"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Total Vendors</div>
       <div class="ds-val"><?=number_format($totalSellers)?></div>
@@ -273,7 +273,7 @@ $sc2 = [
   </div>
   <!-- Total Products -->
   <div class="ds-card ac-b">
-    <div class="ds-icon" style="background:rgba(59,130,246,.15)">📦</div>
+    <div class="ds-icon" style="background:rgba(59,130,246,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-box"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Total Products</div>
       <div class="ds-val"><?=number_format($totalProducts)?></div>
@@ -282,7 +282,7 @@ $sc2 = [
   </div>
   <!-- Total Orders -->
   <div class="ds-card ac-o">
-    <div class="ds-icon" style="background:rgba(245,158,11,.15)">🛒</div>
+    <div class="ds-icon" style="background:rgba(245,158,11,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-cart"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Total Orders</div>
       <div class="ds-val"><?=number_format($totalOrders)?></div>
@@ -292,7 +292,7 @@ $sc2 = [
  
   <!-- This Month Sales -->
   <div class="ds-card ac-t">
-    <div class="ds-icon" style="background:rgba(20,184,166,.15)">📅</div>
+    <div class="ds-icon" style="background:rgba(20,184,166,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-date"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">This Month Sales</div>
       <div class="ds-val sm" id="filterRevDisplay">₹<?=number_format($filteredMonthRev)?></div>
@@ -310,7 +310,7 @@ $sc2 = [
 <!-- ROW 2: 4 Secondary Stat Cards — icon left, text right -->
 <div class="ds-grid5">
   <div class="ds-card ac-o">
-    <div class="ds-icon" style="background:rgba(245,158,11,.15)">⏳</div>
+    <div class="ds-icon" style="background:rgba(245,158,11,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-clock"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Pending Orders</div>
       <div class="ds-val" style="color:#f59e0b"><?=number_format($pendingOrders)?></div>
@@ -318,7 +318,7 @@ $sc2 = [
     </div>
   </div>
   <div class="ds-card ac-g">
-    <div class="ds-icon" style="background:rgba(12, 210, 144, 0.15)">✅</div>
+    <div class="ds-icon" style="background:rgba(12, 210, 144, 0.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-check"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Delivered Orders</div>
       <div class="ds-val" style="color:#10b981"><?=number_format($deliveredOrders)?></div>
@@ -327,7 +327,7 @@ $sc2 = [
   </div>
    <!-- Total Sales -->
   <div class="ds-card ac-i">
-    <div class="ds-icon" style="background:rgba(99,102,241,.15)">💰</div>
+    <div class="ds-icon" style="background:rgba(99,102,241,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-money"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Total Sales</div>
       <div class="ds-val sm">₹<?=number_format($totalRevenue)?></div>
@@ -335,7 +335,7 @@ $sc2 = [
     </div>
   </div>
   <div class="ds-card ac-r">
-    <div class="ds-icon" style="background:rgba(239,68,68,.15)">❌</div>
+    <div class="ds-icon" style="background:rgba(239,68,68,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-cancel"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Cancelled Orders</div>
       <div class="ds-val" style="color:#ef4444"><?=number_format($cancelledOrders)?></div>
@@ -343,7 +343,7 @@ $sc2 = [
     </div>
   </div>
   <div class="ds-card ac-b">
-    <div class="ds-icon" style="background:rgba(59,130,246,.15)">🔄</div>
+    <div class="ds-icon" style="background:rgba(59,130,246,.15)"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-return"/></svg></div>
     <div class="ds-body">
       <div class="ds-label">Refunded Orders</div>
       <div class="ds-val" style="color:#3b82f6"><?=number_format($refundedOrders)?></div>
@@ -363,17 +363,17 @@ $sc2 = [
         <div class="cc-sub" id="revSubLabel">Last 30 Days</div>
       </div>
       <div style="display:flex;align-items:center;gap:5px">
-        <button onclick="shiftRevDays(1)" id="revPrevBtn" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);color:#818cf8;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px">◀</button>
-        <select id="revDaysSelect" onchange="revDaysChanged()" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);color:#818cf8;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;outline:none">
+        <button onclick="shiftRevDays(1)" aria-label="Previous period" id="revPrevBtn" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);color:#818cf8;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px">‹</button>
+        <select aria-label="Revenue period" id="revDaysSelect" onchange="revDaysChanged()" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);color:#818cf8;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;outline:none">
           <option value="30" selected>Last 30 Days</option>
           <option value="60">Last 60 Days</option>
           <option value="120">Last 120 Days</option>
           <option value="180">Last 180 Days</option>
         </select>
-        <button onclick="shiftRevDays(-1)" id="revNextBtn" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);color:#818cf8;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px">▶</button>
+        <button onclick="shiftRevDays(-1)" aria-label="Next period" id="revNextBtn" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.2);color:#818cf8;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px">›</button>
       </div>
     </div>
-    <canvas id="revChart" height="108"></canvas>
+    <div class="plot plot-revenue"><canvas id="revChart" aria-label="Revenue by date" role="img"></canvas></div>
   </div>
 
   <!-- Order Status Donut -->
@@ -400,6 +400,7 @@ $sc2 = [
       <span style="font-weight:700"><?=number_format($s['cnt'])?> <span style="color:#64748b;font-weight:400">(<?=$pct?>%)</span></span>
     </div>
     <?php endforeach; ?>
+    <?php if (!$statusDist): ?><p class="report-note">No orders in this period</p><?php endif ?>
   </div>
 
   <!-- Sales Overview Donut -->
@@ -407,9 +408,9 @@ $sc2 = [
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
       <div class="cc-title">Sales Overview</div>
       <div style="display:flex;align-items:center;gap:4px">
-        <button onclick="shiftSalesMonth(1)" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.3);color:#818cf8;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:13px;line-height:1">◀</button>
+        <button aria-label="Previous month" onclick="shiftSalesMonth(1)" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.3);color:#818cf8;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:13px;line-height:1">‹</button>
         <span id="salesMonthLabel" style="font-size:10px;color:#818cf8;font-weight:700;background:rgba(129,140,248,.1);padding:3px 10px;border-radius:6px;border:1px solid rgba(129,140,248,.3);min-width:80px;text-align:center;display:inline-block"></span>
-        <button onclick="shiftSalesMonth(-1)" id="salesNextBtn" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.3);color:#818cf8;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:13px;line-height:1">▶</button>
+        <button onclick="shiftSalesMonth(-1)" aria-label="Next month" id="salesNextBtn" style="background:rgba(129,140,248,.1);border:1px solid rgba(129,140,248,.3);color:#818cf8;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:13px;line-height:1">›</button>
       </div>
     </div>
     <div class="donut-wrap" style="width:130px;margin-bottom:14px">
@@ -422,11 +423,11 @@ $sc2 = [
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto">
       <div class="mini-box" style="background:rgba(99,102,241,.08);border:1px solid rgba(99,102,241,.2)">
         <div style="font-size:12px;font-weight:800;color:#818cf8">₹<?=number_format($thisWeekRev)?></div>
-        <div style="font-size:9px;color:#64748b;margin-top:3px">📈 This Week</div>
+        <div style="font-size:9px;color:#64748b;margin-top:3px">This Week</div>
       </div>
       <div class="mini-box" style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2)">
         <div style="font-size:12px;font-weight:800;color:#10b981">₹<?=number_format($todayRev)?></div>
-        <div style="font-size:9px;color:#64748b;margin-top:3px">📅 Today</div>
+        <div style="font-size:9px;color:#64748b;margin-top:3px">Today</div>
       </div>
     </div>
   </div>
@@ -442,7 +443,7 @@ $sc2 = [
       <a href="<?=SITE_URL?>/admin/products.php" style="font-size:11px;color:#818cf8;font-weight:600;text-decoration:none">View All</a>
     </div>
     <?php if(empty($topProds)): ?>
-      <p style="color:#64748b;text-align:center;padding:20px 0;font-size:12px">No sales yet.</p>
+      <div class="report-empty"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-box"/></svg><strong>No sales yet</strong><span>Products will be ranked here after the first sale.</span></div>
     <?php else: ?>
       <?php
       $maxSales = $topProds[0]['sales'] ?? 1;
@@ -471,11 +472,11 @@ $sc2 = [
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
       <div>
         <div class="cc-title">New Users</div>
-        <div class="cc-sub">Last 7 Days</div>
+        <div class="cc-sub"><?= $startD->format('d M Y') ?> – <?= $endD->format('d M Y') ?></div>
       </div>
       <a href="<?=SITE_URL?>/admin/users.php" style="font-size:11px;color:#818cf8;font-weight:600;text-decoration:none">View All</a>
     </div>
-    <canvas id="userChart" height="128"></canvas>
+    <div class="plot plot-users"><canvas id="userChart" aria-label="New users by date" role="img"></canvas></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">
       <div class="mini-box" style="background:rgba(255,255,255,.04)">
         <div style="font-size:16px;font-weight:800;color:#10b981"><?=number_format($totalBuyers)?></div>
@@ -495,9 +496,9 @@ $sc2 = [
       <a href="<?=SITE_URL?>/admin/orders.php" style="font-size:11px;color:#818cf8;font-weight:600;text-decoration:none">View All</a>
     </div>
     <?php if(empty($recentOrders)): ?>
-      <p style="color:#64748b;text-align:center;padding:20px 0;font-size:12px">No orders yet.</p>
+      <div class="report-empty"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-cart"/></svg><strong>No orders yet</strong><span>New orders will appear here.</span></div>
     <?php else: ?>
-    <table class="ro">
+    <div class="report-orders"><table class="ro">
       <thead>
         <tr>
           <th>Order ID</th>
@@ -524,7 +525,7 @@ $sc2 = [
         </tr>
         <?php endforeach; ?>
       </tbody>
-    </table>
+    </table></div>
     <?php endif; ?>
   </div>
 </div>
@@ -535,7 +536,7 @@ $sc2 = [
 <script>
 var isDark    = document.documentElement.getAttribute('data-theme') !== 'light';
 var gridColor = isDark ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.04)';
-var textColor = isDark ? '#64748b' : '#94a3b8';
+var textColor = '#a9b1c9';
 
 // ── Revenue Chart (AJAX) ──────────────────────────────────────────────
 var revChartObj  = null;
@@ -580,12 +581,12 @@ function loadRevChart() {
               g.addColorStop(1,'rgba(129,140,248,0)');
               return g;
             },
-            borderWidth:2, pointRadius:3, pointBackgroundColor:'#818cf8',
+            borderWidth:2, pointRadius:0, pointBackgroundColor:'#818cf8',
             pointHoverRadius:5, fill:true, tension:0.45
           }]
         },
         options: {
-          responsive:true,
+          responsive:true, maintainAspectRatio:false,
           interaction:{mode:'index',intersect:false},
           plugins:{
             legend:{display:false},
@@ -597,8 +598,8 @@ function loadRevChart() {
             }
           },
           scales:{
-            x:{ticks:{color:textColor,font:{size:10},maxTicksLimit:10},grid:{color:gridColor}},
-            y:{ticks:{color:textColor,font:{size:10},callback:v=>'₹'+(v>=100000?(v/100000).toFixed(1)+'L':v>=1000?(v/1000).toFixed(0)+'K':v)},grid:{color:gridColor}}
+            x:{ticks:{color:textColor,font:{size:10},maxTicksLimit:6,maxRotation:0},grid:{color:gridColor}},
+            y:{beginAtZero:true,ticks:{precision:0,color:textColor,font:{size:10},callback:v=>'₹'+(v>=100000?(v/100000).toFixed(1)+'L':v>=1000?(v/1000).toFixed(0)+'K':v)},grid:{color:gridColor}}
           }
         }
       });
@@ -718,10 +719,10 @@ new Chart(document.getElementById('userChart'), {
   },
   options: {
     responsive: true,
-    plugins: {legend:{display:false}},
+    maintainAspectRatio:false, plugins: {legend:{display:false}},
     scales: {
-      x: {ticks:{color:textColor,font:{size:10}}, grid:{display:false}},
-      y: {ticks:{color:textColor,font:{size:10},stepSize:1}, grid:{color:gridColor}}
+      x: {ticks:{maxRotation:0,maxTicksLimit:5,color:textColor,font:{size:10}}, grid:{display:false}},
+      y: {beginAtZero:true,ticks:{color:textColor,font:{size:10},stepSize:1}, grid:{color:gridColor}}
     }
   }
 });

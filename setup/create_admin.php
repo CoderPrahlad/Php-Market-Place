@@ -20,7 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Setup</title>
+<!DOCTYPE html><html><head>
+<link rel="icon" type="image/svg+xml" href="<?= SITE_URL ?>/assets/img/favicon.svg"><meta charset="UTF-8"><title>Setup</title>
 <link rel="stylesheet" href="<?= SITE_URL ?>/assets/css/style.css">
 </head><body>
 <div class="page-card" style="margin-top:80px">

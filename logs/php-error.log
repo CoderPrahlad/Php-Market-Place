@@ -433,3 +433,14 @@
 [16-Aug-2026 15:47:23 Asia/Kolkata] PHPMailer Error: SMTP Error: Could not authenticate.
 [16-Aug-2026 15:53:39 Asia/Kolkata] PHPMailer Error: SMTP Error: Could not authenticate.
 [16-Aug-2026 18:02:59 Asia/Kolkata] PHPMailer Error: SMTP Error: Could not authenticate.
+[18-Aug-2026 11:58:53 Asia/Kolkata] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\devstore1\admin\marketplace.php:5) in C:\xampp\htdocs\devstore1\config\functions.php on line 253
+[18-Aug-2026 12:00:19 Asia/Kolkata] PHP Warning:  Cannot modify header information - headers already sent by (output started at C:\xampp\htdocs\devstore1\admin\marketplace.php:5) in C:\xampp\htdocs\devstore1\config\functions.php on line 253
+[20-Dec-2026 14:49:15 Asia/Kolkata] PHP Warning:  session_start(): open(C:\xampp\tmp\sess_fouv2498jgook0dltm01bjp7c2, O_RDWR) failed: Permission denied (13) in C:\xampp\htdocs\devstore1\config\config.php on line 51
+[20-Dec-2026 14:49:15 Asia/Kolkata] PHP Warning:  session_start(): Failed to read session data: files (path: C:\xampp\tmp) in C:\xampp\htdocs\devstore1\config\config.php on line 51
+[20-Dec-2026 16:04:41 Asia/Kolkata] PHP Warning:  filemtime(): stat failed for C:\xampp\htdocs\devstore1\admin\includes/../assets/workspace.css in C:\xampp\htdocs\devstore1\admin\includes\admin_header.php on line 17
+[20-Dec-2026 16:04:50 Asia/Kolkata] PHP Warning:  filemtime(): stat failed for C:\xampp\htdocs\devstore1\admin\includes/../assets/workspace.css in C:\xampp\htdocs\devstore1\admin\includes\admin_header.php on line 17
+[20-Dec-2026 16:04:57 Asia/Kolkata] PHP Warning:  filemtime(): stat failed for C:\xampp\htdocs\devstore1\admin\includes/../assets/workspace.css in C:\xampp\htdocs\devstore1\admin\includes\admin_header.php on line 17
+[20-Dec-2026 16:04:58 Asia/Kolkata] PHP Warning:  filemtime(): stat failed for C:\xampp\htdocs\devstore1\admin\includes/../assets/workspace.css in C:\xampp\htdocs\devstore1\admin\includes\admin_header.php on line 17
+[20-Dec-2026 16:05:00 Asia/Kolkata] PHP Warning:  filemtime(): stat failed for C:\xampp\htdocs\devstore1\admin\includes/../assets/workspace.css in C:\xampp\htdocs\devstore1\admin\includes\admin_header.php on line 17
+[20-Dec-2026 16:05:01 Asia/Kolkata] PHP Warning:  filemtime(): stat failed for C:\xampp\htdocs\devstore1\admin\includes/../assets/workspace.css in C:\xampp\htdocs\devstore1\admin\includes\admin_header.php on line 17
+[20-Dec-2026 16:05:06 Asia/Kolkata] PHP Warning:  filemtime(): stat failed for C:\xampp\htdocs\devstore1\admin\includes/../assets/workspace.css in C:\xampp\htdocs\devstore1\admin\includes\admin_header.php on line 17

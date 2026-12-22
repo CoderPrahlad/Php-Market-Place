@@ -34,15 +34,75 @@ require_once __DIR__ . '/includes/header.php';
 ?>
 
 <!-- HERO -->
-<section class="hero">
+<section class="store-intro"><div class="container"><div class="hero-badge">&#128640; Premium Store</div><h1><?= clean(SITE_NAME) ?> <em>STORE</em></h1><p>High-quality source code with <b>Instant Automatic Delivery</b>.</p>
+
+  </div></section><!-- PRODUCTS -->
+<section class="section" id="products">
   <div class="container">
-    <div class="hero-badge">⚡ Instant Automatic Delivery</div>
-    <h1>Premium Store</h1>
-    <p>High-quality source code with instant automatic delivery after payment. Bug-free, clean &amp; ready to deploy.</p>
-    <a href="#products" class="btn btn-primary" style="padding:14px 32px;font-size:16px">
-      Browse Products <span style="margin-left:4px">↓</span>
-    </a>
-    <div class="hero-stats" style="margin-top:40px">
+
+
+    <?php if (!empty($categories)): ?>
+    <nav class="catalog-filters" aria-label="Product categories">
+      <a href="<?= SITE_URL ?>/#products" <?= !$activeCat ? 'aria-current="page"' : '' ?>>
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="1"/><rect x="12" y="2" width="6" height="6" rx="1"/><rect x="2" y="12" width="6" height="6" rx="1"/><rect x="12" y="12" width="6" height="6" rx="1"/></svg>
+        All products <span><?= $totalProds ?></span>
+      </a>
+      <?php foreach ($categories as $cat): ?>
+        <a href="<?= SITE_URL ?>/?cat=<?= (int)$cat['id'] ?>#products" <?= $activeCat === (int)$cat['id'] ? 'aria-current="page"' : '' ?>><?= clean($cat['name']) ?> <span><?= (int)$cat['product_count'] ?></span></a>
+      <?php endforeach; ?>
+    </nav>
+    <?php endif; ?>
+
+    <div class="product-grid">
+      <?php if (empty($products)): ?>
+        <p style="color:var(--muted);grid-column:1/-1;text-align:center">No products yet. Check back soon!</p>
+      <?php endif; ?>
+      <?php foreach ($products as $i => $p):
+        $price  = $p['discount_price'] ?: $p['price'];
+        $save   = $p['discount_price'] ? round((($p['price'] - $p['discount_price']) / $p['price']) * 100) : 0;
+        $feats  = array_filter(explode("\n", $p['features'] ?? ''));
+      ?>
+      <a class="product-card store-card" href="<?= SITE_URL ?>/product.php?slug=<?= urlencode($p['slug']) ?>" aria-label="View product — <?= clean($p['title']) ?>">
+        <div class="card-img-wrap">
+          <span class="card-badge">⚡ Instant</span>
+          <?php if ($p['image']): ?>
+            <img src="<?= SITE_URL ?>/uploads/products/<?= clean($p['image']) ?>" alt="<?= clean($p['title']) ?>" loading="lazy">
+          <?php else: ?>
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg2),var(--bg-card2));font-size:48px">💻</div>
+          <?php endif; ?>
+        </div>
+        <div class="card-body">
+          <?php if ($p['cat_name']): ?><p style="color:var(--primary);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px"><?= clean($p['cat_name']) ?></p><?php endif; ?>
+          <h3><?= clean($p['title']) ?></h3>
+          <?php if ($p['short_desc']): ?>
+            <p class="short-desc"><?= clean($p['short_desc']) ?></p>
+          <?php endif; ?>
+          <?php if (!empty($feats)): ?>
+          <ul class="card-features">
+            <?php foreach (array_slice($feats, 0, 3) as $f): ?>
+              <li><?= clean(trim($f)) ?></li>
+            <?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
+          <div class="countdown">
+            ⏱ Offer ends: <span class="countdown-timer" data-end="<?= getOfferEndTimestamp($p) * 1000 ?>">00:00:00</span>
+          </div>
+          <div class="price-row">
+            <?php if ($p['discount_price']): ?>
+              <span class="price-old">₹<?= number_format($p['price']) ?></span>
+            <?php endif; ?>
+            <span class="price-new">₹<?= number_format($price) ?></span>
+            <?php if ($save): ?><span class="price-save"><?= $save ?>% OFF</span><?php endif; ?>
+          </div>
+          <span class="btn btn-primary btn-block">
+            Buy Now <span class="store-arrow" aria-hidden="true">&rarr;</span>
+          </span>
+        </div>
+      </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section><section class="store-extras"><div class="container">    <div class="hero-stats" style="margin-top:40px">
       <div class="hero-stat"><span><?= $totalSold ?>+</span><small>Orders Delivered</small></div>
       <div class="hero-stat"><span><?= $totalProds ?>+</span><small>Products</small></div>
       <div class="hero-stat"><span>100%</span><small>Automatic</small></div>
@@ -77,72 +137,6 @@ require_once __DIR__ . '/includes/header.php';
   </div>
 </div>
 
-<!-- PRODUCTS -->
-<section class="section" id="products">
-  <div class="container">
-    <div class="section-header reveal">
-      <h2>Our Products</h2>
-      <p>Premium source code — ready to deploy on your hosting</p>
-    </div>
 
-    <?php if (!empty($categories)): ?>
-    <div class="category-pills reveal">
-      <a href="<?= SITE_URL ?>/#products" class="category-pill <?= !$activeCat ? 'active' : '' ?>">All</a>
-      <?php foreach ($categories as $cat): ?>
-        <a href="<?= SITE_URL ?>/?cat=<?= $cat['id'] ?>#products" class="category-pill <?= $activeCat === (int)$cat['id'] ? 'active' : '' ?>"><?= clean($cat['name']) ?> (<?= $cat['product_count'] ?>)</a>
-      <?php endforeach; ?>
-    </div>
-    <?php endif; ?>
-
-    <div class="product-grid">
-      <?php if (empty($products)): ?>
-        <p style="color:var(--muted);grid-column:1/-1;text-align:center">No products yet. Check back soon!</p>
-      <?php endif; ?>
-      <?php foreach ($products as $i => $p):
-        $price  = $p['discount_price'] ?: $p['price'];
-        $save   = $p['discount_price'] ? round((($p['price'] - $p['discount_price']) / $p['price']) * 100) : 0;
-        $feats  = array_filter(explode("\n", $p['features'] ?? ''));
-      ?>
-      <div class="product-card reveal" style="animation-delay:<?= $i * 0.05 ?>s">
-        <div class="card-img-wrap">
-          <span class="card-badge">⚡ Instant</span>
-          <?php if ($p['image']): ?>
-            <img src="<?= SITE_URL ?>/uploads/products/<?= clean($p['image']) ?>" alt="<?= clean($p['title']) ?>" loading="lazy">
-          <?php else: ?>
-            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg2),var(--bg-card2));font-size:48px">💻</div>
-          <?php endif; ?>
-        </div>
-        <div class="card-body">
-          <?php if ($p['cat_name']): ?><p style="color:var(--primary);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px"><?= clean($p['cat_name']) ?></p><?php endif; ?>
-          <h3><?= clean($p['title']) ?></h3>
-          <?php if ($p['short_desc']): ?>
-            <p class="short-desc"><?= clean($p['short_desc']) ?></p>
-          <?php endif; ?>
-          <?php if (!empty($feats)): ?>
-          <ul class="card-features">
-            <?php foreach (array_slice($feats, 0, 3) as $f): ?>
-              <li><?= clean(trim($f)) ?></li>
-            <?php endforeach; ?>
-          </ul>
-          <?php endif; ?>
-          <div class="countdown">
-            ⏱ Offer ends: <span class="countdown-timer" data-end="<?= getOfferEndTimestamp($p) * 1000 ?>">00:00:00</span>
-          </div>
-          <div class="price-row">
-            <?php if ($p['discount_price']): ?>
-              <span class="price-old">₹<?= number_format($p['price']) ?></span>
-            <?php endif; ?>
-            <span class="price-new">₹<?= number_format($price) ?></span>
-            <?php if ($save): ?><span class="price-save"><?= $save ?>% OFF</span><?php endif; ?>
-          </div>
-          <a href="<?= SITE_URL ?>/product.php?slug=<?= urlencode($p['slug']) ?>" class="btn btn-primary btn-block">
-            Buy Now — ₹<?= number_format($price) ?>
-          </a>
-        </div>
-      </div>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

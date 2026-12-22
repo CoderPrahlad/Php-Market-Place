@@ -42,7 +42,7 @@ $categories = $pdo->query("
 ")->fetchAll();
 ?>
 <div class="admin-topbar">
-  <h1>📂 Categories <span class="cat-count-pill"><?= count($categories) ?> total</span></h1>
+  <h1>Categories <span class="cat-count-pill"><?= count($categories) ?> total</span></h1>
   <button class="btn btn-primary btn-sm" onclick="document.getElementById('addCatModal').style.display='flex'">+ Add Category</button>
 </div>
 
@@ -60,7 +60,7 @@ $categories = $pdo->query("
   <?php foreach ($categories as $i => $c): $accent = $accents[$i % count($accents)]; ?>
   <div class="cat-card" style="--accent:<?= $accent ?>">
     <div class="cat-card-top">
-      <div class="cat-card-icon">📁</div>
+      <div class="cat-card-icon"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5a2 2 0 0 1 2-2h5l3 4h7a1 1 0 0 1 1 1v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 10h18"/></svg></div>
       <span class="cat-card-id">#<?= $c['id'] ?></span>
     </div>
     <h4 class="cat-card-name"><?= clean($c['name']) ?></h4>
@@ -69,12 +69,12 @@ $categories = $pdo->query("
       <span><?= (int)$c['product_count'] === 1 ? 'product' : 'products' ?></span>
     </div>
     <div class="cat-card-actions">
-      <button class="btn btn-outline btn-sm" onclick="editCategory(<?= $c['id'] ?>, <?= htmlspecialchars(json_encode($c['name']), ENT_QUOTES) ?>)">✏️ Edit</button>
+      <button class="btn btn-outline btn-sm" onclick="editCategory(<?= $c['id'] ?>, <?= htmlspecialchars(json_encode($c['name']), ENT_QUOTES) ?>)">Edit category</button>
       <form method="POST" onsubmit="return confirm('Delete category <?= clean($c['name']) ?>? Products in it will become uncategorized.')">
         <?= csrf_field() ?>
         <input type="hidden" name="action" value="delete">
         <input type="hidden" name="id" value="<?= $c['id'] ?>">
-        <button class="btn btn-danger btn-sm" type="submit">🗑️</button>
+        <button class="btn btn-danger btn-sm" type="submit" aria-label="Delete <?= clean($c['name']) ?>"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg></button>
       </form>
     </div>
   </div>

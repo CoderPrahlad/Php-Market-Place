@@ -71,9 +71,25 @@ require_once __DIR__ . '/includes/header.php';
 
 /* Gallery */
 .gallery-wrap { position:relative; }
-.detail-img { border-radius:16px; overflow:hidden; background:var(--bg-card); border:1px solid var(--border); aspect-ratio:16/10; display:flex; align-items:center; justify-content:center; cursor:zoom-in; }
-.detail-img img { width:100%; height:100%; object-fit:contain; transition:transform .3s; }
-.detail-img:hover img { transform:scale(1.02); }
+.detail-grid {padding:20px 0 30px}
+.detail-grid > * {min-width:0}
+.detail-img {border-radius:16px;overflow:hidden;border:1px solid var(--border);cursor:zoom-in}
+.detail-img img {width:100%;height:auto;aspect-ratio:auto;max-height:75vh;object-fit:contain}
+.container.related {max-width:1080px;margin-bottom:48px}
+.related-track .store-card .card-img-wrap {height:166px;padding:12px}
+.related-track .store-card .card-body {padding:0 12px 12px}
+.related-track .store-card .card-body h3 {font-size:16px;gap:9px}
+.related-track .store-card h3::before {flex-basis:34px;height:34px}
+.related-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.related-head h2 {font:700 22px 'Space Grotesk',sans-serif}
+.related-head button {width:38px;height:38px;padding:0}
+.related-track {display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 40px)/3);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:20px 0 30px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.related-track .store-card {scroll-snap-align:start}
+.related-track .store-card:last-child {scroll-snap-align:end}
+@media(min-width:901px){.related-track[data-count="3"]{grid-auto-columns:38%}.related-track[data-count="2"]{grid-auto-columns:51%}}
+@media(max-width:900px){.related-track{grid-auto-columns:52%}}
+@media(max-width:600px){.related-track{grid-auto-columns:87%}}
+.related-track[data-count="1"]{grid-auto-columns:min(100%,320px)}
 
 /* Wishlist heart floating on image */
 .wish-float-btn {
@@ -346,16 +362,24 @@ require_once __DIR__ . '/includes/header.php';
 
 <!-- Related Products -->
 <?php
-$related = $pdo->prepare("SELECT p.*, c.name cat_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='active' AND p.id != ? AND (p.category_id=? OR 1=1) ORDER BY RAND() LIMIT 3");
+$related = $pdo->prepare("SELECT p.*, c.name cat_name FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='active' AND p.id != ? AND p.category_id=? ORDER BY RAND() LIMIT 12");
 $related->execute([$p['id'], $p['category_id']]);
 $related = $related->fetchAll();
 if (!empty($related)): ?>
-<div class="container" style="margin-bottom:60px">
-  <h2 style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:20px;text-align:center">You May Also Like</h2>
-  <div class="product-grid">
+<div class="container related">
+  <div class="related-head">
+    <h2>You May Also Like</h2>
+    <div hidden id="relatedControls">
+      <button class="btn btn-outline" aria-label="Previous product">←</button>
+      <button class="btn btn-outline" aria-label="Pause slideshow">Ⅱ</button>
+      <button class="btn btn-outline" aria-label="Next product">→</button>
+    </div>
+  </div>
+  <div class="related-track" data-count="<?= count($related) ?>" tabindex="0" role="region" aria-label="Related products">
     <?php foreach ($related as $rp): $rprice = $rp['discount_price'] ?: $rp['price']; ?>
-    <div class="product-card reveal">
+    <div class="product-card store-card">
       <div class="card-img-wrap">
+        <span class="card-badge">⚡ Instant</span>
         <?php if ($rp['image']): ?>
           <img src="<?= SITE_URL ?>/uploads/products/<?= clean($rp['image']) ?>" alt="<?= clean($rp['title']) ?>" loading="lazy">
         <?php else: ?>
@@ -363,12 +387,18 @@ if (!empty($related)): ?>
         <?php endif; ?>
       </div>
       <div class="card-body">
-        <h3><?= clean($rp['title']) ?></h3>
+        <h3><?= clean(html_entity_decode($rp['title'], ENT_QUOTES, 'UTF-8')) ?></h3>
+        <?php if ($rp['short_desc']): ?><p class="short-desc"><?= clean($rp['short_desc']) ?></p><?php endif ?>
+        <ul class="card-features">
+          <?php foreach (array_slice(array_filter(explode("\n", $rp['features'] ?? '')),0,3) as $feature): ?>
+          <li><?= clean($feature) ?></li>
+          <?php endforeach ?>
+        </ul>
         <div class="price-row" style="margin-top:auto">
           <?php if ($rp['discount_price']): ?><span class="price-old">₹<?= number_format($rp['price']) ?></span><?php endif; ?>
           <span class="price-new">₹<?= number_format($rprice) ?></span>
         </div>
-        <a href="<?= SITE_URL ?>/product.php?slug=<?= urlencode($rp['slug']) ?>" class="btn btn-outline btn-block" style="margin-top:10px">View Product</a>
+        <a href="<?= SITE_URL ?>/product.php?slug=<?= urlencode($rp['slug']) ?>" class="btn btn-primary btn-block">View Product <span class="store-arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
     <?php endforeach; ?>
@@ -376,6 +406,7 @@ if (!empty($related)): ?>
 </div>
 <?php endif; ?>
 
+<script src="<?= SITE_URL ?>/assets/js/related.js" defer></script>
 <script>
 /* Gallery */
 document.querySelectorAll('.gallery-thumb').forEach(function(t){

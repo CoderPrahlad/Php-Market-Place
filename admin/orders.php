@@ -309,11 +309,11 @@ th.cb-col, td.cb-col { width:44px; text-align:center; padding-left:8px !importan
 </div>
 
 <!-- Search -->
-<form method="GET" style="margin-bottom:14px;display:flex;gap:8px">
+<form method="GET" class="order-search">
   <input type="hidden" name="status" value="<?= clean($status) ?>">
   <input type="text" name="q" value="<?= clean($search) ?>" placeholder="Search by ref, name, email, UTR, payment ID..."
     style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 14px;color:var(--text);font-size:13px">
-  <button type="submit" class="btn btn-primary btn-sm">🔍 Search</button>
+  <button type="submit" class="btn btn-primary btn-sm">Search</button>
   <?php if ($search): ?><a href="?status=<?= clean($status) ?>" class="btn btn-outline btn-sm">✕ Clear</a><?php endif; ?>
 </form>
 <?php if ($search): ?>

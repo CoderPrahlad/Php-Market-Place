@@ -364,7 +364,7 @@ document.querySelectorAll('.alert[data-auto-hide]').forEach(el => {
 /* ---- 3D TILT + ZOOM ON PRODUCT CARDS ---- */
 (function() {
   function initTilt() {
-    document.querySelectorAll('.product-card').forEach(card => {
+    document.querySelectorAll('.product-card:not(.store-card)').forEach(card => {
       card.addEventListener('mouseenter', () => {
         card.style.transition = 'transform .15s ease, box-shadow .4s ease, border-color .3s ease';
       });

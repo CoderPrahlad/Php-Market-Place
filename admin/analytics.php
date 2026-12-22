@@ -119,7 +119,7 @@ $statusCounts = $pdo->query("SELECT status, COUNT(*) c FROM orders GROUP BY stat
 </style>
 
 <div class="an-topbar">
-  <h1>📈 Sales Analytics</h1>
+  <h1>Sales Analytics</h1>
   <div class="period-tabs">
     <button class="period-tab active" id="tab-daily"   onclick="switchPeriod('daily')">Daily</button>
     <button class="period-tab"        id="tab-weekly"  onclick="switchPeriod('weekly')">Weekly</button>
@@ -130,27 +130,27 @@ $statusCounts = $pdo->query("SELECT status, COUNT(*) c FROM orders GROUP BY stat
 <!-- Summary stat cards -->
 <div class="an-stat-grid">
   <div class="an-stat" style="--accent-grad:linear-gradient(90deg,#7c3aed,#a78bfa)">
-    <span class="an-stat-icon">💰</span>
+    <span class="an-stat-icon"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-money"/></svg></span>
     <div class="an-stat-val">₹<?= number_format($stats['total_revenue']) ?></div>
     <div class="an-stat-label">All-Time Revenue</div>
   </div>
   <div class="an-stat" style="--accent-grad:linear-gradient(90deg,#10b981,#34d399)">
-    <span class="an-stat-icon">📅</span>
+    <span class="an-stat-icon"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-date"/></svg></span>
     <div class="an-stat-val">₹<?= number_format($stats['month_revenue']) ?></div>
     <div class="an-stat-label">This Month</div>
   </div>
   <div class="an-stat" style="--accent-grad:linear-gradient(90deg,#3b82f6,#60a5fa)">
-    <span class="an-stat-icon">📆</span>
+    <span class="an-stat-icon"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-date"/></svg></span>
     <div class="an-stat-val">₹<?= number_format($stats['week_revenue']) ?></div>
     <div class="an-stat-label">This Week</div>
   </div>
   <div class="an-stat" style="--accent-grad:linear-gradient(90deg,#f59e0b,#fbbf24)">
-    <span class="an-stat-icon">✅</span>
+    <span class="an-stat-icon"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-check"/></svg></span>
     <div class="an-stat-val"><?= number_format($stats['paid_orders']) ?></div>
     <div class="an-stat-label">Paid Orders</div>
   </div>
   <div class="an-stat" style="--accent-grad:linear-gradient(90deg,#ef4444,#f87171)">
-    <span class="an-stat-icon">⏳</span>
+    <span class="an-stat-icon"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-clock"/></svg></span>
     <div class="an-stat-val"><?= number_format($stats['pending_orders']) ?></div>
     <div class="an-stat-label">Pending Orders</div>
   </div>

@@ -215,11 +215,11 @@ $vendorPending = $pdo->query("SELECT p.*,u.name sname,u.email semail FROM produc
 
 <!-- Tab Nav -->
 <div class="stabs-wrap">
-  <button class="stab-btn<?= !$editMode ? ' active' : '' ?>" onclick="switchTab('list',this)">📋 All Products (<?= count($products) ?>)</button>
+  <button class="stab-btn<?= !$editMode ? ' active' : '' ?>" onclick="switchTab('list',this)">All Products (<?= count($products) ?>)</button>
   <?php if (!empty($vendorPending)): ?>
-  <button class="stab-btn" onclick="switchTab('pending',this)">🕓 Pending Approval (<?= count($vendorPending) ?>)</button>
+  <button class="stab-btn" onclick="switchTab('pending',this)">Pending Approval (<?= count($vendorPending) ?>)</button>
   <?php endif; ?>
-  <button class="stab-btn<?= $editMode ? ' active' : '' ?>" onclick="switchTab('product-form',this)"><?= $editMode ? '✏️ Edit Product' : '➕ Add Product' ?></button>
+  <button class="stab-btn<?= $editMode ? ' active' : '' ?>" onclick="switchTab('product-form',this)"><?= $editMode ? 'Edit Product' : 'Add Product' ?></button>
 </div>
 <script>
 function switchTab(id, el) {
@@ -247,37 +247,39 @@ window.addEventListener('DOMContentLoaded', function(){
 <div class="section-card">
   <h3>All Products (<?= count($products) ?>)</h3>
   <div class="table-wrap">
-    <table>
+    <table class="product-admin-table" id="product-list">
       <thead><tr><th>#</th><th>Thumbnail</th><th>Title</th><th>Category</th><th>Seller</th><th>Price</th><th>Views</th><th>File</th><th>Status</th><th>Actions</th></tr></thead>
       <tbody>
-        <?php if (empty($products)): ?><tr><td colspan="10" style="text-align:center;color:var(--muted);padding:30px">No products yet. Add your first product below.</td></tr><?php endif; ?>
+        <?php if (empty($products)): ?><tr><td colspan="10" class="product-empty">No products yet. Add your first product below.</td></tr><?php endif; ?>
         <?php foreach ($products as $p): ?>
         <tr>
-          <td style="color:var(--muted)"><?= $p['id'] ?></td>
-          <td><?php if ($p['image']): ?><img src="<?= SITE_URL ?>/uploads/products/<?= clean($p['image']) ?>" style="width:50px;height:38px;object-fit:contain;background:var(--bg2);border-radius:6px"><?php else: ?>—<?php endif; ?></td>
-          <td><strong><?= clean($p['title']) ?></strong><br><small style="color:var(--muted)">/product/<?= clean($p['slug']) ?></small></td>
+          <td class="product-id"><?= (int)$p['id'] ?></td>
+          <td><?php if ($p['image']): ?><img class="product-thumbnail" src="<?= SITE_URL ?>/uploads/products/<?= clean($p['image']) ?>" alt="<?= clean($p['title']) ?>" loading="lazy"><?php else: ?>—<?php endif; ?></td>
+          <td><strong class="product-title"><?= clean($p['title']) ?></strong><br><small class="product-slug">/product/<?= clean($p['slug']) ?></small></td>
           <td><?= clean($p['cname'] ?? '—') ?></td>
           <td>
             <?php if ($p['seller_id']): ?>
-              <span style="font-size:12px"><?= clean($p['sname']) ?></span><br>
-              <?php if ($p['approval_status']==='pending'): ?><span class="badge" style="background:rgba(251,191,36,.15);color:#fbbf24;font-size:11px">Pending</span>
-              <?php elseif ($p['approval_status']==='rejected'): ?><span class="badge" style="background:rgba(239,68,68,.15);color:#ef4444;font-size:11px">Rejected</span>
-              <?php else: ?><span class="badge badge-active" style="font-size:11px">Vendor</span><?php endif; ?>
-            <?php else: ?><span style="color:var(--muted);font-size:12px">— Admin —</span><?php endif; ?>
+              <span class="product-seller"><?= clean($p['sname']) ?></span><br>
+              <?php if ($p['approval_status']==='pending'): ?><span class="badge product-vendor-pending">Pending</span>
+              <?php elseif ($p['approval_status']==='rejected'): ?><span class="badge product-vendor-rejected">Rejected</span>
+              <?php else: ?><span class="badge badge-active product-vendor">Vendor</span><?php endif; ?>
+            <?php else: ?><span class="product-admin-seller">— Admin —</span><?php endif; ?>
           </td>
           <td>
             <?php if ($p['discount_price']): ?>
-              <s style="color:var(--muted);font-size:12px">₹<?= number_format($p['price']) ?></s><br>
-              <strong style="color:#a78bfa">₹<?= number_format($p['discount_price']) ?></strong>
+              <s class="product-old-price">₹<?= number_format($p['price']) ?></s><br>
+              <strong class="product-price">₹<?= number_format($p['discount_price']) ?></strong>
             <?php else: ?><strong>₹<?= number_format($p['price']) ?></strong><?php endif; ?>
           </td>
-          <td><span style="color:var(--muted)">👁️ <?= number_format((int)($p['view_count'] ?? 0)) ?></span></td>
-          <td><?= $p['file_path'] ? '<span style="color:var(--success)">✓</span>' : '<span style="color:var(--danger)">✗</span>' ?></td>
+          <td><span class="product-views">👁 <?= number_format((int)($p['view_count'] ?? 0)) ?></span></td>
+          <td><?= $p['file_path'] ? '<span class="product-file-ready">✓</span>' : '<span class="product-file-missing">✗</span>' ?></td>
           <td><span class="badge badge-<?= $p['status'] ?>"><?= ucfirst($p['status']) ?></span></td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap">
-            <a href="?edit=<?= $p['id'] ?>#product-form" class="btn btn-primary btn-sm">Edit</a>
-            <a href="<?= SITE_URL ?>/product.php?slug=<?= urlencode($p['slug']) ?>" target="_blank" class="btn btn-outline btn-sm">View</a>
-            <a href="?delete=<?= $p['id'] ?>&t=<?= csrf_token() ?>" class="btn btn-danger btn-sm confirm-action" data-confirm="Delete this product?">Del</a>
+          <td>
+            <div class="product-actions">
+              <a href="?edit=<?= $p['id'] ?>#product-form" class="btn btn-primary btn-sm">Edit</a>
+              <a href="<?= SITE_URL ?>/product.php?slug=<?= urlencode($p['slug']) ?>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">View</a>
+              <a href="?delete=<?= $p['id'] ?>&t=<?= csrf_token() ?>" class="btn btn-danger btn-sm confirm-action" data-confirm="Delete this product?">Del</a>
+            </div>
           </td>
         </tr>
         <?php endforeach; ?>
@@ -342,20 +344,10 @@ window.addEventListener('DOMContentLoaded', function(){
     <input type="hidden" name="existing_file" value="<?= clean($ep['file_path']) ?>">
 
     <div class="pf-grid">
-      <!-- Row 1: Title + Slug -->
+      <section class="listing-group"><h4>Product details</h4>
       <div class="form-group" style="grid-column:1/-1">
-        <label>Title *</label>
-        <input class="form-control" type="text" name="title" value="<?= clean($ep['title']) ?>" required placeholder="Product name">
-      </div>
-
-      <!-- Row 2: Price + Discount -->
-      <div class="form-group">
-        <label>Price (₹) *</label>
-        <input class="form-control" type="number" name="price" value="<?= $ep['price'] ?>" step="1" required>
-      </div>
-      <div class="form-group">
-        <label>Discount Price (₹)</label>
-        <input class="form-control" type="number" name="discount_price" value="<?= $ep['discount_price'] ?>" step="1" placeholder="Leave blank for none">
+        <label for="listing-title">Product name *</label>
+        <input class="form-control" id="listing-title" type="text" name="title" value="<?= clean($ep['title']) ?>" required placeholder="Product name">
       </div>
 
       <!-- Row 3: Category + Status -->
@@ -390,12 +382,26 @@ window.addEventListener('DOMContentLoaded', function(){
         </div>
       </div>
 
+      </section>
+      <section class="listing-group"><h4>Pricing and offer</h4>
+      <!-- Row 2: Price + Discount -->
+      <div class="form-group">
+        <label>Price (₹) *</label>
+        <input class="form-control" type="number" name="price" value="<?= $ep['price'] ?>" step="1" required>
+      </div>
+      <div class="form-group">
+        <label>Discount Price (₹)</label>
+        <input class="form-control" type="number" name="discount_price" value="<?= $ep['discount_price'] ?>" step="1" placeholder="Leave blank for none">
+      </div>
+
       <!-- Offer ends -->
       <div class="form-group">
         <label>Offer Ends At</label>
         <input class="form-control" type="datetime-local" name="offer_ends_at" value="<?= $ep['offer_ends_at'] ? date('Y-m-d\TH:i', strtotime($ep['offer_ends_at'])) : '' ?>">
       </div>
-      <div class="form-group">
+      </section>
+      <section class="listing-group"><h4>Description and features</h4>
+      <div class="form-group span2">
         <label>Short Description</label>
         <input class="form-control" type="text" name="short_desc" value="<?= clean($ep['short_desc']) ?>" placeholder="One line summary">
       </div>
@@ -412,9 +418,10 @@ window.addEventListener('DOMContentLoaded', function(){
         </div>
       </div>
 
+      </section>
       <!-- Files section — redesigned -->
       <div class="pf-section" style="grid-column:1/-1">
-        <div class="pf-section-title">📎 Media &amp; Files</div>
+        <div class="pf-section-title">Media and files</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
 
           <!-- Thumbnail Card -->
@@ -513,7 +520,7 @@ window.addEventListener('DOMContentLoaded', function(){
       </script>
     </div>
 
-    <div style="display:flex;gap:10px;margin-top:14px">
+    <div class="listing-actions">
       <button type="submit" class="btn btn-primary"><?= $editMode ? 'Update Product' : 'Add Product' ?></button>
       <?php if ($editMode): ?><a href="<?= SITE_URL ?>/admin/products.php" class="btn btn-outline">Cancel</a><?php endif; ?>
     </div>

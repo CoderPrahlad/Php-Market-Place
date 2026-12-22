@@ -1,6 +1,56 @@
 <?php
 $pageTitle = 'Marketplace';
 require_once __DIR__ . '/includes/admin_header.php';
+
+if (isset($_GET['approve_vendor'])) {
+    if (empty($_GET['t']) || !hash_equals(csrf_token(), $_GET['t'])) {
+        flash('error','Security check failed.');
+        redirect(SITE_URL.'/admin/marketplace.php');
+    }
+    $pid = (int)$_GET['approve_vendor'];
+    $vp = $pdo->prepare("SELECT seller_id FROM products WHERE id=? AND seller_id IS NOT NULL"); $vp->execute([$pid]); $vp = $vp->fetch();
+    if ($vp) {
+        $pdo->prepare("UPDATE products SET approval_status='approved', status='active', reject_reason=NULL WHERE id=?")->execute([$pid]);
+        flash('success','Listing approved — now live!');
+        redirect(SITE_URL.'/admin/marketplace.php?vendor='.$vp['seller_id']);
+    }
+    redirect(SITE_URL.'/admin/marketplace.php');
+}
+
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['reject_vendor'])) {
+    verifyCsrf(SITE_URL.'/admin/marketplace.php');
+    $pid = (int)$_POST['reject_vendor'];
+    $reason = clean($_POST['reject_reason'] ?? '');
+    $vp = $pdo->prepare("SELECT seller_id FROM products WHERE id=?"); $vp->execute([$pid]); $vp = $vp->fetch();
+    $pdo->prepare("UPDATE products SET approval_status='rejected', status='inactive', reject_reason=? WHERE id=?")->execute([$reason,$pid]);
+    flash('success','Listing rejected.');
+    redirect(SITE_URL.'/admin/marketplace.php'.($vp ? '?vendor='.$vp['seller_id'] : ''));
+}
+
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['approve_withdraw'])) {
+    verifyCsrf(SITE_URL.'/admin/marketplace.php');
+    $wid = (int)$_POST['approve_withdraw'];
+    $note = clean($_POST['admin_note'] ?? '');
+    $wr = $pdo->prepare("SELECT * FROM withdraw_requests WHERE id=? AND status='pending'"); $wr->execute([$wid]); $wr = $wr->fetch();
+    if ($wr) {
+        $pdo->prepare("UPDATE withdraw_requests SET status='paid', admin_note=?, paid_at=NOW() WHERE id=?")->execute([$note,$wid]);
+        $pdo->prepare("UPDATE seller_earnings SET payout_status='paid', paid_at=NOW() WHERE seller_id=? AND payout_status='unpaid'")->execute([$wr['user_id']]);
+        flash('success','Withdrawal approved and balance marked paid.');
+        redirect(SITE_URL.'/admin/marketplace.php?vendor='.$wr['user_id']);
+    }
+    flash('error','Request not found.');
+    redirect(SITE_URL.'/admin/marketplace.php');
+}
+
+if ($_SERVER['REQUEST_METHOD']==='POST' && isset($_POST['reject_withdraw'])) {
+    verifyCsrf(SITE_URL.'/admin/marketplace.php');
+    $wid = (int)$_POST['reject_withdraw'];
+    $note = clean($_POST['admin_note'] ?? '');
+    $wr = $pdo->prepare("SELECT user_id FROM withdraw_requests WHERE id=?"); $wr->execute([$wid]); $wr = $wr->fetch();
+    $pdo->prepare("UPDATE withdraw_requests SET status='rejected', admin_note=? WHERE id=?")->execute([$note,$wid]);
+    flash('error','Withdrawal request rejected.');
+    redirect(SITE_URL.'/admin/marketplace.php'.($wr ? '?vendor='.$wr['user_id'] : ''));
+}
 ?>
 <style>
 /* ── MARKETPLACE RESPONSIVE ─────────────────────────────── */
@@ -235,19 +285,19 @@ if (isset($_GET['vendor'])) {
 <!-- Earnings Stats -->
 <div class="stat-grid" style="grid-template-columns:repeat(4,1fr)">
   <div class="stat-card">
-    <div class="stat-icon" style="background:rgba(52,211,153,.12);color:#34d399">💵</div>
+    <div class="stat-icon" style="background:rgba(52,211,153,.12);color:#34d399"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-money"/></svg></div>
     <div><h3>₹<?= number_format($earnings['unpaid'],2) ?></h3><p>Unpaid Balance</p></div>
   </div>
   <div class="stat-card">
-    <div class="stat-icon" style="background:rgba(167,139,250,.12);color:#a78bfa">📈</div>
+    <div class="stat-icon" style="background:rgba(167,139,250,.12);color:#a78bfa"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-trend"/></svg></div>
     <div><h3>₹<?= number_format($earnings['total_earned'],2) ?></h3><p>Total Earned</p></div>
   </div>
   <div class="stat-card">
-    <div class="stat-icon" style="background:rgba(59,130,246,.12);color:#60a5fa">✅</div>
+    <div class="stat-icon" style="background:rgba(59,130,246,.12);color:#60a5fa"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-check"/></svg></div>
     <div><h3>₹<?= number_format($earnings['paid_out'],2) ?></h3><p>Paid Out</p></div>
   </div>
   <div class="stat-card">
-    <div class="stat-icon" style="background:rgba(251,191,36,.12);color:#fbbf24">🛒</div>
+    <div class="stat-icon" style="background:rgba(251,191,36,.12);color:#fbbf24"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-cart"/></svg></div>
     <div><h3><?= (int)$earnings['total_sales'] ?></h3><p>Total Sales</p></div>
   </div>
 </div>
@@ -427,7 +477,7 @@ $totalPending  = count($pendingProducts) + count($pendingWithdraws);
 ?>
 
 <div class="admin-topbar">
-  <h1>🏪 Marketplace
+  <h1>Marketplace
     <?php if ($totalPending > 0): ?>
     <span style="background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.3);border-radius:20px;font-size:12px;font-weight:700;padding:3px 10px;margin-left:8px;vertical-align:middle"><?= $totalPending ?> pending</span>
     <?php endif; ?>
@@ -439,11 +489,11 @@ $totalPending  = count($pendingProducts) + count($pendingWithdraws);
 
 <!-- Overview Stats -->
 <div class="stat-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
-  <div class="stat-card"><div class="stat-icon" style="background:rgba(167,139,250,.12);color:#a78bfa">👥</div><div><h3><?= $totalVendors ?></h3><p>Total Vendors</p></div></div>
-  <div class="stat-card"><div class="stat-icon" style="background:rgba(52,211,153,.12);color:#34d399">💵</div><div><h3>₹<?= number_format($totalUnpaid,0) ?></h3><p>Total Unpaid</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(167,139,250,.12);color:#a78bfa"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-users"/></svg></div><div><h3><?= $totalVendors ?></h3><p>Total Vendors</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(52,211,153,.12);color:#34d399"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-money"/></svg></div><div><h3>₹<?= number_format($totalUnpaid,0) ?></h3><p>Total Unpaid</p></div></div>
   <?php if ($totalPending > 0): ?>
   <a href="javascript:void(0)" onclick="goToPendingTab()" class="stat-card" style="text-decoration:none;color:inherit;cursor:pointer">
-    <div class="stat-icon" style="background:rgba(251,191,36,.12);color:#fbbf24">⏳</div>
+    <div class="stat-icon" style="background:rgba(251,191,36,.12);color:#fbbf24"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-clock"/></svg></div>
     <div><h3><?= $totalPending ?></h3><p>
       <?php
         $parts = [];
@@ -454,9 +504,9 @@ $totalPending  = count($pendingProducts) + count($pendingWithdraws);
       <span style="color:#fbbf24"> →</span></p></div>
   </a>
   <?php else: ?>
-  <div class="stat-card"><div class="stat-icon" style="background:rgba(52,211,153,.12);color:#34d399">✅</div><div><h3>0</h3><p>All caught up!</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(52,211,153,.12);color:#34d399"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-check"/></svg></div><div><h3>0</h3><p>All caught up!</p></div></div>
   <?php endif; ?>
-  <div class="stat-card"><div class="stat-icon" style="background:rgba(59,130,246,.12);color:#60a5fa">🛒</div><div><h3><?= $totalSales ?></h3><p>Total Sales</p></div></div>
+  <div class="stat-card"><div class="stat-icon" style="background:rgba(59,130,246,.12);color:#60a5fa"><svg class="metric-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#adm-cart"/></svg></div><div><h3><?= $totalSales ?></h3><p>Total Sales</p></div></div>
 </div>
 
 <?php
@@ -471,12 +521,12 @@ $mpDefaultTab = !empty($pendingWithdraws) ? 'withdraw' : (!empty($pendingProduct
 
 <div class="stabs-wrap">
   <?php if (!empty($pendingWithdraws)): ?>
-  <button class="stab-btn<?= $mpDefaultTab==='withdraw' ? ' active' : '' ?>" onclick="switchTab('withdraw',this)">💸 Pending Withdrawals (<?= count($pendingWithdraws) ?>)</button>
+  <button class="stab-btn<?= $mpDefaultTab==='withdraw' ? ' active' : '' ?>" onclick="switchTab('withdraw',this)">Pending Withdrawals (<?= count($pendingWithdraws) ?>)</button>
   <?php endif; ?>
   <?php if (!empty($pendingProducts)): ?>
-  <button class="stab-btn<?= $mpDefaultTab==='approvals' ? ' active' : '' ?>" onclick="switchTab('approvals',this)">🕐 Pending Approvals (<?= count($pendingProducts) ?>)</button>
+  <button class="stab-btn<?= $mpDefaultTab==='approvals' ? ' active' : '' ?>" onclick="switchTab('approvals',this)">Pending Approvals (<?= count($pendingProducts) ?>)</button>
   <?php endif; ?>
-  <button class="stab-btn<?= $mpDefaultTab==='vendors' ? ' active' : '' ?>" onclick="switchTab('vendors',this)">👥 All Vendors (<?= $totalVendors ?>)</button>
+  <button class="stab-btn<?= $mpDefaultTab==='vendors' ? ' active' : '' ?>" onclick="switchTab('vendors',this)">All Vendors (<?= $totalVendors ?>)</button>
 </div>
 <script>
 function switchTab(id, el) {

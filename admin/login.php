@@ -51,7 +51,8 @@ $fe = flash('error');
 $fs = flash('success');
 ?>
 <!DOCTYPE html><html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head>
+<link rel="icon" type="image/svg+xml" href="<?= SITE_URL ?>/assets/img/favicon.svg"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $noAdminYet ? 'Create Admin Account' : 'Admin Login' ?></title>
 <link rel="stylesheet" href="<?= SITE_URL ?>/assets/css/style.css">
 </head><body>

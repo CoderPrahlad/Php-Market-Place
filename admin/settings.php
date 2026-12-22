@@ -72,7 +72,7 @@ try {
 } catch(Exception $e) { $nlCount = 0; $nlTotal = 0; }
 ?>
 
-<div class="admin-topbar"><h1>⚙️ Settings</h1></div>
+<div class="admin-topbar"><h1>Settings</h1></div>
 
 <style>
 .stabs-wrap{display:flex;gap:0;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:5px;margin-bottom:22px;overflow-x:auto;flex-wrap:nowrap}
@@ -87,14 +87,14 @@ try {
 
 <!-- Tab Nav -->
 <div class="stabs-wrap">
-  <button class="stab-btn active" onclick="switchTab('general',this)">🔧 General</button>
-  <button class="stab-btn" onclick="switchTab('site',this)">🌐 Site Info</button>
-  <button class="stab-btn" onclick="switchTab('smtp',this)">📧 Email/SMTP</button>
-  <button class="stab-btn" onclick="switchTab('telegram',this)">✈️ Telegram</button>
-  <button class="stab-btn" onclick="switchTab('google',this)">🔐 Google OAuth</button>
-  <button class="stab-btn" onclick="switchTab('referral',this)">🤝 Referral</button>
-  <button class="stab-btn" onclick="switchTab('newsletter',this)">📬 Newsletter</button>
-  <button class="stab-btn" onclick="switchTab('gateways',this)">💳 Gateways</button>
+  <button class="stab-btn active" onclick="switchTab('general',this)">General</button>
+  <button class="stab-btn" onclick="switchTab('site',this)">Site Info</button>
+  <button class="stab-btn" onclick="switchTab('smtp',this)">Email/SMTP</button>
+  <button class="stab-btn" onclick="switchTab('telegram',this)">Telegram</button>
+  <button class="stab-btn" onclick="switchTab('google',this)">Google OAuth</button>
+  <button class="stab-btn" onclick="switchTab('referral',this)">Referral</button>
+  <button class="stab-btn" onclick="switchTab('newsletter',this)">Newsletter</button>
+  <button class="stab-btn" onclick="switchTab('gateways',this)">Gateways</button>
 </div>
 <script>
 function switchTab(id, el) {

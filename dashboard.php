@@ -51,6 +51,166 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_password'])) {
     redirect(SITE_URL . '/dashboard.php?tab=account');
 }
 
+// ---- SELLER: Save payout details ----
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_payout']) && $role === 'seller') {
+    verifyCsrf(SITE_URL . '/dashboard.php?tab=earnings');
+    $payoutUpi  = clean($_POST['payout_upi'] ?? '');
+    $payoutNote = clean($_POST['payout_note'] ?? '');
+    $pdo->prepare("UPDATE users SET payout_upi=?, payout_note=? WHERE id=?")->execute([$payoutUpi, $payoutNote, $uid]);
+    flash('success', 'Payout details saved.');
+    $redir = clean($_POST['_redirect'] ?? '');
+    redirect($redir ?: SITE_URL . '/dashboard.php?tab=earnings');
+}
+
+// ---- SELLER: Request withdrawal ----
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_withdraw']) && $role === 'seller') {
+    verifyCsrf(SITE_URL . '/dashboard.php?tab=earnings');
+    $amount = (float)($_POST['withdraw_amount'] ?? 0);
+    $note   = clean($_POST['withdraw_note'] ?? '');
+    // Re-fetch unpaid balance
+    $balQ = $pdo->prepare("SELECT COALESCE(SUM(seller_amount),0) FROM seller_earnings WHERE seller_id=? AND payout_status='unpaid'");
+    $balQ->execute([$uid]); $unpaid = (float)$balQ->fetchColumn();
+    if ($amount < 50) {
+        flash('error', 'Minimum withdrawal is ₹50.');
+    } elseif ($amount > $unpaid) {
+        flash('error', 'Amount exceeds unpaid balance.');
+    } else {
+        $pdo->prepare("INSERT INTO withdraw_requests (user_id, amount, note, status, created_at) VALUES (?,?,?,'pending',NOW())")
+            ->execute([$uid, $amount, $note]);
+        flash('success', 'Withdrawal request submitted. Admin will process within 24-48 hours.');
+    }
+    $redir = clean($_POST['_redirect'] ?? '');
+    redirect($redir ?: SITE_URL . '/dashboard.php?tab=earnings');
+}
+
+// ---- SELLER: Submit new product ----
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_product']) && $role === 'seller') {
+    verifyCsrf(SITE_URL . '/dashboard.php?tab=listings');
+
+    $title     = clean($_POST['title'] ?? '');
+    $shortDesc = clean($_POST['short_desc'] ?? '');
+    $desc      = clean($_POST['description'] ?? '');
+    $features  = clean($_POST['features'] ?? '');
+    $basePrice = (float)($_POST['base_price'] ?? 0);
+    $demoUrl   = clean($_POST['demo_url'] ?? '');
+    $catId     = (int)($_POST['category_id'] ?? 0) ?: null;
+
+    if (!$title || !$basePrice) {
+        flash('error', 'Title and price are required.');
+        redirect(SITE_URL . '/dashboard.php?tab=sell');
+    }
+
+    // Calculate buyer price using platform fee
+    $buyerPrice = vendorBuyerPrice($pdo, $basePrice);
+    $slug       = slugify($title) . '-' . bin2hex(random_bytes(3));
+
+    // Thumbnail upload
+    $imgName = '';
+    if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === 0) {
+        $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+        if (in_array($ext, ['jpg','jpeg','png','webp'])) {
+            $imgName = 'img_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
+            move_uploaded_file($_FILES['image']['tmp_name'], UPLOAD_PATH.'/products/'.$imgName);
+        }
+    }
+
+    // Product file upload
+    $fileName = '';
+    if (!empty($_FILES['product_file']['name']) && $_FILES['product_file']['error'] === 0) {
+        $ext2 = strtolower(pathinfo($_FILES['product_file']['name'], PATHINFO_EXTENSION));
+        if (in_array($ext2, ['zip','rar','7z','pdf'])) {
+            $fileName = 'dl_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext2;
+            move_uploaded_file($_FILES['product_file']['tmp_name'], DOWNLOAD_PATH.'/'.$fileName);
+        }
+    }
+
+    if (!$fileName) {
+        flash('error', 'Product file is required (ZIP/RAR/7z/PDF).');
+        redirect(SITE_URL . '/dashboard.php?tab=sell');
+    }
+
+    // Insert product with pending approval
+    $pdo->prepare("INSERT INTO products
+        (seller_id, category_id, title, slug, short_desc, description, features,
+         seller_base_price, price, demo_url, image, file_path, status, approval_status, created_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'inactive','pending',NOW())")
+        ->execute([
+            $uid, $catId, $title, $slug, $shortDesc, $desc, $features,
+            $basePrice, $buyerPrice, $demoUrl,
+            $imgName ?: null, $fileName ?: null
+        ]);
+
+    $newPid = $pdo->lastInsertId();
+
+    // Gallery images
+    if (!empty($_FILES['gallery_images']['name'][0])) {
+        foreach ($_FILES['gallery_images']['name'] as $i => $gname) {
+            if ($_FILES['gallery_images']['error'][$i] !== 0 || !$gname) continue;
+            $gext = strtolower(pathinfo($gname, PATHINFO_EXTENSION));
+            if (!in_array($gext, ['jpg','jpeg','png','webp'])) continue;
+            $gfile = 'gal_'.time().'_'.$i.'_'.bin2hex(random_bytes(4)).'.'.$gext;
+            if (move_uploaded_file($_FILES['gallery_images']['tmp_name'][$i], UPLOAD_PATH.'/products/'.$gfile)) {
+                $pdo->prepare("INSERT INTO product_images (product_id, image, sort_order) VALUES (?,?,?)")
+                    ->execute([$newPid, $gfile, $i + 1]);
+            }
+        }
+    }
+
+    flash('success', 'Product submitted for admin review! It will go live once approved.');
+    redirect(SITE_URL . '/dashboard.php?tab=listings');
+}
+
+// ---- SELLER: Edit existing product ----
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['edit_product']) && $role === 'seller') {
+    verifyCsrf(SITE_URL . '/dashboard.php?tab=listings');
+
+    $pid       = (int)$_POST['edit_product'];
+    $title     = clean($_POST['title'] ?? '');
+    $shortDesc = clean($_POST['short_desc'] ?? '');
+    $desc      = clean($_POST['description'] ?? '');
+    $features  = clean($_POST['features'] ?? '');
+    $demoUrl   = clean($_POST['demo_url'] ?? '');
+
+    if (!$title) {
+        flash('error', 'Title is required.');
+        redirect(SITE_URL . '/dashboard.php?tab=edit&pid=' . $pid);
+    }
+
+    // Verify ownership
+    $check = $pdo->prepare("SELECT * FROM products WHERE id=? AND seller_id=?");
+    $check->execute([$pid, $uid]);
+    $existing = $check->fetch();
+
+    if (!$existing) {
+        flash('error', 'Product not found.');
+        redirect(SITE_URL . '/dashboard.php?tab=listings');
+    }
+
+    // Image update (optional)
+    $imgName = $existing['image'];
+    if (!empty($_FILES['image']['name']) && $_FILES['image']['error'] === 0) {
+        $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+        if (in_array($ext, ['jpg','jpeg','png','webp'])) {
+            // Delete old image
+            if ($imgName && file_exists(UPLOAD_PATH.'/products/'.$imgName)) {
+                unlink(UPLOAD_PATH.'/products/'.$imgName);
+            }
+            $imgName = 'img_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
+            move_uploaded_file($_FILES['image']['tmp_name'], UPLOAD_PATH.'/products/'.$imgName);
+        }
+    }
+
+    // Re-submit for approval (unlists until admin approves again)
+    $pdo->prepare("UPDATE products SET
+        title=?, short_desc=?, description=?, features=?, demo_url=?, image=?,
+        approval_status='pending', status='inactive', reject_reason=NULL
+        WHERE id=? AND seller_id=?")
+        ->execute([$title, $shortDesc, $desc, $features, $demoUrl, $imgName, $pid, $uid]);
+
+    flash('success', 'Product updated and resubmitted for admin review.');
+    redirect(SITE_URL . '/dashboard.php?tab=listings');
+}
+
 // Orders
 $ordersStmt = $pdo->prepare("SELECT o.*, p.title, p.slug, p.image FROM orders o
     JOIN products p ON p.id=o.product_id
@@ -132,11 +292,24 @@ $currentPage = $tab;
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<link rel="icon" type="image/svg+xml" href="<?= SITE_URL ?>/assets/img/favicon.svg">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Seller Dashboard — <?= SITE_NAME ?></title>
 <link rel="stylesheet" href="<?= SITE_URL ?>/assets/css/style.css">
 <link rel="stylesheet" href="<?= SITE_URL ?>/admin/assets/admin.css">
+<link rel="stylesheet" href="<?= SITE_URL ?>/assets/css/panels.css">
+<script>
+function toggleSellerSidebar() {
+  var sidebar = document.getElementById('sellerSidebar');
+  var overlay = document.getElementById('sellerOverlay');
+  if (!sidebar || !overlay) return;
+  var isOpen = sidebar.classList.contains('open');
+  sidebar.classList.toggle('open', !isOpen);
+  overlay.classList.toggle('open', !isOpen);
+  document.body.style.overflow = !isOpen ? 'hidden' : '';
+}
+</script>
 </head>
 <body>
   <div class="admin-mobile-bar" id="sellerMobileBar">
@@ -181,6 +354,7 @@ $currentPage = $tab;
   <!-- Sidebar -->
   <aside class="admin-sidebar" id="sellerSidebar">
     <a href="<?= SITE_URL ?>" class="logo">⚡ <?= SITE_NAME ?></a>
+    <div class="panel-label">Seller dashboard</div>
     <nav class="sidebar-nav">
       <a href="?tab=overview"  class="<?= $currentPage==='overview' ?'active':'' ?>">📊 Overview</a>
       <a href="?tab=listings"  class="<?= in_array($currentPage,['listings','sell','edit']) ?'active':'' ?>">📦 My Products</a>
@@ -565,15 +739,13 @@ function upv(){
 }
 </script>
 <script>
-function toggleSellerSidebar() {
-  document.getElementById('sellerSidebar').classList.toggle('open');
-  document.getElementById('sellerOverlay').classList.toggle('open');
-  document.body.style.overflow =
-    document.getElementById('sellerSidebar').classList.contains('open') ? 'hidden' : '';
-}
-document.querySelectorAll('.sidebar-nav a').forEach(function(a){
+document.querySelectorAll('#sellerSidebar .sidebar-nav a').forEach(function(a){
   a.addEventListener('click', function(){
-    if (window.innerWidth <= 900) toggleSellerSidebar();
+    if (window.innerWidth <= 900) {
+      document.getElementById('sellerSidebar').classList.remove('open');
+      document.getElementById('sellerOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
   });
 });
 </script>
@@ -616,18 +788,16 @@ require_once __DIR__ . '/includes/header.php';
 .fl13{font-size:13px;margin-bottom:5px;display:block;font-weight:600}
 </style>
 
+<link rel="stylesheet" href="<?= SITE_URL ?>/assets/css/panels.css">
 <div class="db-wrap">
   <div class="db-hero">
     <div>
       <div class="db-hero-greet">👋 Hey, <?= clean($_SESSION['user_name']) ?>!</div>
-      
       <div style="color:var(--muted);font-size:13px">Welcome to your dashboard</div>
-      
     </div>
     <div style="display:flex;gap:10px">
       <a href="<?= SITE_URL ?>/#products" class="btn btn-primary btn-sm">🛍️ Browse Products</a>
     </div>
-    
   </div>
 
   <div class="db-tabs">

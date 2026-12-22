@@ -40,7 +40,7 @@ $total = (int)$pdo->query("SELECT COUNT(*) FROM newsletter_subscribers WHERE sta
 ?>
 
 <div class="admin-topbar">
-  <h1>📬 Newsletter Subscribers</h1>
+  <h1>Newsletter Subscribers</h1>
   <div style="display:flex;gap:8px">
     <a href="?export=csv" class="btn btn-outline btn-sm">⬇️ Export CSV</a>
     <a href="<?= SITE_URL ?>/admin/settings.php" class="btn btn-outline btn-sm">← Back to Settings</a>

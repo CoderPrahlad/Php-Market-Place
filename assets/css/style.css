@@ -356,13 +356,18 @@ body > * { position: relative; z-index: 1; }
 .fab-usdt { background: linear-gradient(135deg, #26a17b, #1f8c6a); animation-delay: .3s, .9s; }
 .fab-usdt-label { font-size: 10px; font-weight: 800; letter-spacing: -.3px; }
 .fab-usdt.active { box-shadow: 0 0 0 3px rgba(38,161,123,.5), 0 6px 20px rgba(0,0,0,.4); transform: scale(1.06); }
-.fab-wa::before, .fab-tg::before, .fab-usdt::before, .fab-yt::before {
+.fab-demo { background:linear-gradient(135deg,#6652ed,#009cc6); font:bold 11px sans-serif; animation-delay:.15s,.45s; }
+.fab-wa::before, .fab-tg::before, .fab-demo::before, .fab-usdt::before, .fab-yt::before {
   content: ''; position: absolute; inset: 0; border-radius: 50%;
   background: inherit; opacity: .6; pointer-events: none; z-index: -1;
   animation: fabPulseRing 2s ease-out infinite;
 }
 .fab-yt::before   { animation-delay: 0s; }
 .fab-tg::before   { animation-delay: .3s; }
+.fab-demo::before { animation-delay: .45s; }
+@media (prefers-reduced-motion:reduce) {
+  .fab.fab-demo, .fab-demo::before { animation:none; }
+}
 .fab-wa::before   { animation-delay: .6s; }
 .fab-usdt::before { animation-delay: .9s; }
 
@@ -952,6 +957,16 @@ tbody tr:hover td { background: rgba(255,255,255,.02); }
   transition: transform .28s cubic-bezier(.4,0,.2,1);
   z-index: 300;
 }
+
+@media (max-width: 900px) {
+  .admin-sidebar {
+    background: #0d0d1a;
+    box-shadow: none;
+  }
+  .admin-sidebar.open {
+    box-shadow: 6px 0 40px rgba(0,0,0,.9);
+  }
+}
 .admin-sidebar .logo { font-size: 15px; margin-bottom: 16px; display: block; }
 .sidebar-nav a {
   display: flex; align-items: center; gap: 8px;
@@ -995,7 +1010,7 @@ tbody tr:hover td { background: rgba(255,255,255,.02); }
 .admin-hamburger:hover { background: rgba(255,255,255,.08); }
 .admin-sidebar-overlay {
   display: none; position: fixed; inset: 0;
-  background: rgba(0,0,0,.65); backdrop-filter: blur(3px);
+  background: rgba(0,0,0,.65);
   z-index: 299;
 }
 .admin-sidebar-overlay.open { display: block; animation: fadeIn .2s ease; }
@@ -1102,7 +1117,7 @@ tbody tr:hover td { background: rgba(255,255,255,.02); }
   }
   .mobile-nav-backdrop.open {
     display: block; position: fixed; left: 0; right: 0; bottom: 0; top: var(--header-h);
-    background: rgba(0,0,0,.6); backdrop-filter: blur(3px);
+    background: rgba(0,0,0,.6);
     z-index: 998; animation: fadeIn .2s ease;
   }
   .mobile-nav-head { display: none; }
@@ -1192,6 +1207,13 @@ tbody tr:hover td { background: rgba(255,255,255,.02); }
   }
   .fab {
     width: 38px; height: 38px; font-size: 16px;
+  }
+  .fab.fab-demo {
+    font: 800 10px/1 Arial, sans-serif;
+    letter-spacing: -.25px;
+    white-space: nowrap;
+    text-size-adjust: none;
+    -webkit-text-size-adjust: none;
   }
   .fab::before { display: none; }
   .product-grid { grid-template-columns: 1fr 1fr; }

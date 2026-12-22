@@ -71,6 +71,6 @@
 </footer>
 <div id="toast-container" class="toast-container"></div>
 <script>window.SITE_URL = <?= json_encode(SITE_URL) ?>;</script>
-<script src="<?= SITE_URL ?>/assets/js/main.js"></script>
+<script src="<?= SITE_URL ?>/assets/js/main.js?v=<?= filemtime(__DIR__.'/../assets/js/main.js') ?>"></script>
 </body>
 </html>

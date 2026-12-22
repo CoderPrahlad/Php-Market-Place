@@ -90,7 +90,7 @@ function renderProductCard($p, $i) {
     $save  = $p['discount_price'] ? round((($p['price'] - $p['discount_price']) / $p['price']) * 100) : 0;
     $feats = array_filter(explode("\n", $p['features'] ?? ''));
     ?>
-    <div class="product-card reveal" style="animation-delay:<?= $i * 0.05 ?>s">
+    <div class="product-card store-card">
       <div class="card-img-wrap">
         <span class="card-badge">⚡ Instant</span>
         <?php if ($p['image']): ?>
@@ -122,7 +122,7 @@ function renderProductCard($p, $i) {
           <?php if ($save): ?><span class="price-save"><?= $save ?>% OFF</span><?php endif; ?>
         </div>
         <a href="<?= SITE_URL ?>/product.php?slug=<?= urlencode($p['slug']) ?>" class="btn btn-primary btn-block">
-          Buy Now — ₹<?= number_format($price) ?>
+          Buy Now <span class="store-arrow" aria-hidden="true">&rarr;</span>
         </a>
       </div>
     </div>

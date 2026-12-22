@@ -33,18 +33,18 @@ $sellerCount = $counts['seller'] ?? 0;
 </div>
 
 <!-- Role Filter Tabs -->
-<div style="display:flex;gap:8px;margin-bottom:18px">
+<div class="role-filter">
   <a href="users.php?role=all"
      class="btn btn-sm <?= $roleFilter==='all' ? 'btn-primary' : 'btn-outline' ?>">
     All (<?= $totalCount ?>)
   </a>
   <a href="users.php?role=buyer"
      class="btn btn-sm <?= $roleFilter==='buyer' ? 'btn-primary' : 'btn-outline' ?>">
-    🛒 Buyers (<?= $buyerCount ?>)
+    Buyers (<?= $buyerCount ?>)
   </a>
   <a href="users.php?role=seller"
      class="btn btn-sm <?= $roleFilter==='seller' ? 'btn-primary' : 'btn-outline' ?>">
-    🏪 Sellers (<?= $sellerCount ?>)
+    Sellers (<?= $sellerCount ?>)
   </a>
 </div>
 
